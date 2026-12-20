@@ -1,0 +1,42 @@
+:root {
+  color-scheme: light dark;
+  font:
+    1rem/1.6 system-ui,
+    sans-serif;
+}
+body {
+  max-width: 44rem;
+  margin: 3rem auto;
+  padding: 0 1.25rem;
+  overflow-wrap: anywhere;
+}
+h1,
+h2 {
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+h2 {
+  margin: 2rem 0 0.5rem;
+}
+a {
+  color: light-dark(#0954b4, #84bbff);
+  text-underline-offset: 0.17em;
+}
+img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+button,
+input {
+  font: inherit;
+  padding: 0.25rem 0.6rem;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+button {
+  cursor: pointer;
+}
+li {
+  margin-block: 0.5rem;
+}

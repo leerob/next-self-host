@@ -1,25 +1,34 @@
-FROM oven/bun:alpine AS base
+FROM oven/bun:1.5.0 AS bun
+FROM node:24-bookworm-slim AS base
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
 
-# Stage 1: Install dependencies
 FROM base AS deps
-WORKDIR /app
-COPY package.json bun.lockb ./
-RUN bun install --frozen-lockfile
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile --ignore-scripts
 
-# Stage 2: Build the application
-FROM base AS builder
-WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
+FROM deps AS builder
+ARG NEXT_PUBLIC_SAFE_KEY=safe-key
 COPY . .
-RUN bun run build
+RUN node node_modules/next/dist/bin/next build
 
-# Stage 3: Production server
+FROM deps AS migrate
+COPY scripts/migrate.mjs scripts/
+COPY app/db/migrations/ app/db/migrations/
+USER node
+CMD ["node", "scripts/migrate.mjs"]
+
+FROM base AS cleanup
+COPY scripts/cleanup.mjs scripts/
+USER node
+CMD ["node", "scripts/cleanup.mjs"]
+
 FROM base AS runner
-WORKDIR /app
-ENV NODE_ENV=production
+ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
 COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
-
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+USER node
 EXPOSE 3000
-CMD ["bun", "run", "server.js"]
+CMD ["node", "server.js"]

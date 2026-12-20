@@ -5,6 +5,6 @@ export default {
   out: './app/db/migrations',
   dialect: 'postgresql',
   dbCredentials: {
-    url: process.env.DATABASE_URL_EXTERNAL!,
+    url: process.env.DATABASE_URL_EXTERNAL ?? process.env.DATABASE_URL!,
   },
 } satisfies Config;

@@ -1,37 +1,44 @@
 import type { NextConfig } from 'next';
-// import path from 'path';
 
 const nextConfig: NextConfig = {
-  // Recommended: this will reduce output
-  // Docker image size by 80%+
   output: 'standalone',
-  // Optional: bring your own cache handler
-  // cacheHandler: path.resolve('./cache-handler.mjs'),
-  // cacheMaxMemorySize: 0, // Disable default in-memory caching
+  cacheComponents: true,
+  partialPrefetching: true,
+  poweredByHeader: false,
+  experimental: { serverActions: { bodySizeLimit: '32kb' } },
   images: {
-    // Optional: use a different optimization service
-    // loader: 'custom',
-    // loaderFile: './image-loader.ts',
-    //
-    // We're defaulting to optimizing images with
-    // Sharp, which is built-into `next start`
+    // To try a custom service, configure loader: 'custom' and loaderFile: './image-loader.ts'.
+    localPatterns: [],
+    maximumRedirects: 0,
+    maximumResponseBody: 10_000_000,
     remotePatterns: [
       {
         protocol: 'https',
         hostname: 'images.unsplash.com',
         port: '',
-        pathname: '/**',
+        pathname: '/photo-1488590528505-98d2b5aba04b',
         search: '',
       },
     ],
   },
-  // Nginx will do gzip compression. We disable
-  // compression here so we can prevent buffering
-  // streaming responses
+  // Nginx handles compression and forwards streamed responses unbuffered.
   compress: false,
-  // Optional: override the default (1 year) `stale-while-revalidate`
-  // header time for static pages
-  // swrDelta: 3600 // seconds
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          {
+            key: 'Content-Security-Policy',
+            value:
+              "base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'",
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

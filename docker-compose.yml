@@ -1,44 +1,83 @@
 services:
   web:
-    build: .
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SAFE_KEY: ${NEXT_PUBLIC_SAFE_KEY:-safe-key}
+    restart: unless-stopped
+    init: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
     ports:
-      - '3000:3000'
+      - '127.0.0.1:3000:3000'
     environment:
-      - NODE_ENV=production
+      DATABASE_URL: postgres://todo_app:${APP_DB_PASSWORD:?required}@db:5432/${POSTGRES_DB:?required}
+      CRON_SECRET: ${CRON_SECRET:?required}
+      DEMO_PUBLIC_KEY: ${DEMO_PUBLIC_KEY:-my-secret}
     depends_on:
-      - db
-    networks:
-      - my_network
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      start_period: 15s
+      start_interval: 2s
+      timeout: 5s
+      retries: 3
 
   db:
-    image: postgres:latest
+    image: postgres:17-bookworm
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-    ports:
-      - '5432:5432'
+      POSTGRES_USER: ${POSTGRES_USER:?required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: ${POSTGRES_DB:?required}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    networks:
-      - my_network
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"',
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build:
+      context: .
+      target: migrate
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER:?required}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?required}
+      PGDATABASE: ${POSTGRES_DB:?required}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?required}
+    depends_on:
+      db:
+        condition: service_healthy
 
   cron:
-    image: alpine/curl
-    command: >
-      sh -c "
-        echo '*/10 * * * * curl -X POST http://web:3000/db/clear' > /etc/crontabs/root && \
-        crond -f -l 2
-      "
+    build:
+      context: .
+      target: cleanup
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      CRON_SECRET: ${CRON_SECRET:?required}
     depends_on:
-      - web
-    networks:
-      - my_network
+      web:
+        condition: service_healthy
 
 volumes:
   postgres_data:
-
-networks:
-  my_network:
-    name: my_network
-    driver: bridge

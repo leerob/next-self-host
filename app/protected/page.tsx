@@ -1,16 +1,21 @@
 'use client';
 
 export default function ProtectedPage() {
-  let safeKey = process.env.NEXT_PUBLIC_SAFE_KEY;
-
   return (
-    <section>
-      <h1>This page is protected</h1>
-      <p>Safe Key: {safeKey}</p>
+    <main>
+      <h1>This page is protected by a demo cookie</h1>
       <p>
-        This environment variable is made available to the browser with{' '}
-        <code>NEXT_PUBLIC_</code>.
+        Anyone can set this cookie. Keep private data behind server-side
+        authorization.
       </p>
-    </section>
+      <p>
+        Build-time value:{' '}
+        <code>{process.env.NEXT_PUBLIC_SAFE_KEY || 'safe-key'}</code>
+      </p>
+      <p>
+        Next.js inlines variables prefixed with <code>NEXT_PUBLIC_</code> in the
+        browser bundle.
+      </p>
+    </main>
   );
 }
