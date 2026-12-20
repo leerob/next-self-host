@@ -1,12 +1,23 @@
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
-import dotenv from 'dotenv';
 
-dotenv.config();
-
-if (!process.env.DATABASE_URL) {
-  throw new Error('DATABASE_URL environment variable is not set');
+function connect() {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error('DATABASE_URL is required at runtime');
+  return drizzle(
+    postgres(url, {
+      max: 8,
+      connect_timeout: 5,
+      idle_timeout: 30,
+      connection: { statement_timeout: 10000 },
+    })
+  );
 }
 
-export const client = postgres(process.env.DATABASE_URL);
-export const db = drizzle(client);
+// Connect lazily so a standalone build never needs database credentials.
+const shared = globalThis as typeof globalThis & {
+  todoDb?: ReturnType<typeof connect>;
+};
+export function getDb() {
+  return (shared.todoDb ??= connect());
+}

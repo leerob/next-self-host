@@ -1,16 +1,11 @@
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 
+// Intentionally user-controlled. This demonstrates routing, not authentication.
 export function proxy(request: NextRequest) {
-  const protectedCookie = request.cookies.get('protected');
-
-  if (protectedCookie?.value !== '1') {
+  if (request.cookies.get('protected')?.value !== '1') {
     return NextResponse.redirect(new URL('/', request.url));
   }
-
   return NextResponse.next();
 }
 
-export const config = {
-  matcher: '/protected',
-};
+export const config = { matcher: '/protected' };

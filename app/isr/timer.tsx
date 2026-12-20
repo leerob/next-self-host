@@ -7,7 +7,9 @@ export function FreshnessTimer({ generatedAt }: { generatedAt: number }) {
 
   useEffect(() => {
     const updateTimer = () => {
-      setSecondsElapsed(Math.floor((Date.now() - generatedAt) / 1000));
+      setSecondsElapsed(
+        Math.max(0, Math.floor((Date.now() - generatedAt) / 1000))
+      );
     };
 
     updateTimer();
@@ -17,10 +19,11 @@ export function FreshnessTimer({ generatedAt }: { generatedAt: number }) {
 
   return (
     <p>
-      Data has been fresh for:{' '}
+      Page generated{' '}
       {secondsElapsed !== null
         ? `${secondsElapsed} second${secondsElapsed !== 1 ? 's' : ''}`
-        : ''}
+        : '…'}{' '}
+      ago
     </p>
   );
 }

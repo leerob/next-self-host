@@ -3,29 +3,31 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
-    "start": "node .next/standalone/server.js",
+    "start": "node --env-file-if-exists=.env scripts/start.mjs",
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "test": "node --test tests/*.test.mjs",
+    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs"
   },
   "dependencies": {
-    "dotenv": "^17.2.3",
-    "drizzle-kit": "^0.31.8",
-    "drizzle-orm": "^0.45.1",
-    "next": "16.1.6",
+    "drizzle-orm": "^0.45.2",
+    "next": "16.5.3",
     "postgres": "^3.4.8",
-    "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/node": "^25.1.0",
-    "@types/react": "19.2.10",
-    "@types/react-dom": "19.2.3",
-    "chalk": "^5.6.2",
-    "typescript": "^5.9.3"
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "^5.9.3",
+    "drizzle-kit": "^0.31.8"
+  },
+  "engines": {
+    "node": ">=24"
   },
   "overrides": {
-    "@types/react": "19.2.10",
-    "@types/react-dom": "19.2.3"
+    "esbuild": "0.28.2"
   }
 }

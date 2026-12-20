@@ -1,0 +1,16 @@
+*
+!package.json
+!bun.lock
+!app/
+!app/**
+!public/
+!public/**
+!scripts/
+!scripts/**
+!tsconfig.json
+!next.config.ts
+!instrumentation.ts
+!proxy.ts
+!image-loader.ts
+**/.env*
+**/*.pem
