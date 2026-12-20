@@ -30,6 +30,20 @@ Change `DEMO_PUBLIC_KEY` in `.env` and run `docker compose up -d --no-build web`
 
 The [startup hook](instrumentation.ts) checks `CRON_SECRET` without printing it. The cleanup route requires a bearer token of at least 32 characters, and the public Nginx configuration blocks that path. Keep the generated credentials out of Git. The Docker build uses an allowlist and receives only the public build argument.
 
+### Custom cache storage
+
+The demo uses Next.js defaults on one server. If you want to change where cached data lives, choose the option that matches the code you want to cache.
+
+| Option in [next.config.ts](next.config.ts) | What it controls |
+| --- | --- |
+| [`cacheHandlers.default`](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheHandlers) | Functions and components using `'use cache'`, including the catalog and the featured Pokémon on `/isr`. |
+| `cacheHandlers.remote` | Functions marked `'use cache: remote'`. To try shared storage just for the catalog, configure this handler and change the directive in [getCatalog](app/pokemon.ts). |
+| [`cacheHandler`](https://nextjs.org/docs/app/guides/self-hosting#configuring-caching) | The incremental cache for ISR route output and cached fetches. A custom handler here leaves the two `'use cache'` entries above on their own backend. |
+
+The plural option takes a map of modules. Each module exports a handler object that implements the `CacheHandler` type from `next/cache`. The singular option takes the path to a class with a different interface. The file-based example from the original tutorial used the singular option.
+
+To use your own implementation, add its module, enable the corresponding example in [next.config.ts](next.config.ts), and include the module in [.dockerignore](.dockerignore) with an allowlist rule such as `!use-cache-handler.mjs`. Rebuild the image. For multiple servers, test that pressing **Revalidate** on one instance invalidates the featured selection on the others. The remote directive alone does not provide shared storage.
+
 ## Deploy your fork
 
 Start with a dedicated Ubuntu 24.04 LTS server, a DNS A record pointing to it, and ports 80 and 443 open. If you have an AAAA record, it must reach this server too. Install Git if needed. Clone **your fork** on the server, review the scripts and run them from the checkout.

@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   cacheComponents: true,
   partialPrefetching: true,
+  // Optional storage adapters for forks. See "Custom cache storage" in the README.
+  // cacheHandlers: { default: require.resolve('./use-cache-handler.mjs') },
+  // cacheHandler: require.resolve('./incremental-cache-handler.mjs'),
   poweredByHeader: false,
   experimental: { serverActions: { bodySizeLimit: '32kb' } },
   images: {
