@@ -1,0 +1,28 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  self-host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Test and check scripts
+        run: |
+          node --test tests/*.test.mjs
+          shellcheck deploy.sh update.sh scripts/init-env.sh
+          ./scripts/init-env.sh
+          docker compose config --quiet
+      - name: Build and exercise the stack
+        run: |
+          ./update.sh
+          node --env-file=.env scripts/smoke.mjs
+      - if: always()
+        run: docker compose down -v
